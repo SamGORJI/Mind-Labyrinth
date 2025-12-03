@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هزارتوی ذهن: سایه‌های پنهان</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script type="importmap">
+        {
+            "imports": {
+                "react": "https://esm.sh/react@18.2.0",
+                "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+                "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;300;400;700;900&display=swap');
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #020617; /* slate-950 */
+            overflow-x: hidden;
+        }
+        
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            color: white;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #020617;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-1 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(30px, 9999px, 10px, 0); }
+            5% { clip: rect(70px, 9999px, 90px, 0); }
+            10% { clip: rect(40px, 9999px, 20px, 0); }
+            15% { clip: rect(10px, 9999px, 80px, 0); }
+            20% { clip: rect(50px, 9999px, 30px, 0); }
+            100% { clip: rect(60px, 9999px, 40px, 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(10px, 9999px, 80px, 0); }
+            5% { clip: rect(30px, 9999px, 10px, 0); }
+            10% { clip: rect(80px, 9999px, 30px, 0); }
+            15% { clip: rect(20px, 9999px, 60px, 0); }
+            20% { clip: rect(60px, 9999px, 20px, 0); }
+            100% { clip: rect(40px, 9999px, 70px, 0); }
+        }
+
+        /* Cinematic Entrance */
+        @keyframes cinematic-zoom {
+            0% { transform: scale(1.5); opacity: 0; filter: blur(10px); }
+            100% { transform: scale(1); opacity: 1; filter: blur(0); }
+        }
+        .animate-cinematic {
+            animation: cinematic-zoom 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Blinking Cursor */
+        .cursor-blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Heartbeat */
+        @keyframes heartbeat {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        .animate-heartbeat { animation: heartbeat 2s infinite; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useMemo, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Sparkles, Brain, Ghost, Map, Key, ArrowLeft, ArrowRight, RefreshCw, ScrollText, HeartCrack, Lock, Eye, Scale, Crown, AlertTriangle, Flame, Compass, Moon, User, Shield, Fingerprint, Layers, FileText, CheckCircle } from 'lucide-react';
+
+        // --- COMPONENTS ---
+
+        // 1. Spotlight Neural Background
+        const SpotlightBackground = ({ mousePos }) => {
+            const canvasRef = useRef(null);
+            
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let animationFrameId;
+                let particles = [];
+
+                const resizeCanvas = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    initParticles();
+                };
+
+                const initParticles = () => {
+                    particles = [];
+                    const particleCount = Math.min(window.innerWidth / 15, 100);
+                    for (let i = 0; i < particleCount; i++) {
+                        particles.push({
+                            x: Math.random() * canvas.width,
+                            y: Math.random() * canvas.height,
+                            vx: (Math.random() - 0.5) * 0.2, 
+                            vy: (Math.random() - 0.5) * 0.2,
+                            size: Math.random() * 2 + 0.5
+                        });
+                    }
+                };
+
+                const draw = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    particles.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                        const dx = mousePos.x - p.x;
+                        const dy = mousePos.y - p.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        const spotlightRadius = 300;
+
+                        let opacity = 0.1;
+                        if (distance < spotlightRadius) {
+                            opacity = 1 - (distance / spotlightRadius);
+                            opacity = Math.max(opacity, 0.1); 
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(99, 102, 241, ${opacity})`;
+                        ctx.fill();
+
+                        particles.forEach(p2 => {
+                            const dx2 = p.x - p2.x;
+                            const dy2 = p.y - p2.y;
+                            const dist2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+                            if (dist2 < 100 && distance < spotlightRadius) {
+                                ctx.beginPath();
+                                ctx.strokeStyle = `rgba(99, 102, 241, ${opacity * (1 - dist2 / 100)})`;
+                                ctx.lineWidth = 0.5;
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(p2.x, p2.y);
+                                ctx.stroke();
+                            }
+                        });
+                    });
+                    animationFrameId = requestAnimationFrame(draw);
+                };
+
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+                draw();
+                return () => { window.removeEventListener('resize', resizeCanvas); cancelAnimationFrame(animationFrameId); };
+            }, [mousePos]);
+
+            return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0 opacity-60" />;
+        };
+
+        // 2. 3D Tilt Card
+        const TiltCard = ({ children }) => {
+            const [transform, setTransform] = useState('');
+            const cardRef = useRef(null);
+
+            const handleMouseMove = (e) => {
+                if (!cardRef.current) return;
+                const { left, top, width, height } = cardRef.current.getBoundingClientRect();
+                const x = (e.clientX - left - width / 2) / 25;
+                const y = (e.clientY - top - height / 2) / 25;
+                setTransform(`perspective(1000px) rotateX(${-y}deg) rotateY(${x}deg) scale(1.02)`);
+            };
+
+            const handleMouseLeave = () => {
+                setTransform('perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)');
+            };
+
+            return (
+                <div 
+                    ref={cardRef}
+                    onMouseMove={handleMouseMove}
+                    onMouseLeave={handleMouseLeave}
+                    style={{ transform, transition: 'transform 0.1s ease-out' }}
+                    className="relative z-10"
+                >
+                    {children}
+                </div>
+            );
+        };
+
+        // 3. Typewriter
+        const Typewriter = ({ text, speed = 40, startDelay = 0 }) => {
+            const [displayText, setDisplayText] = useState('');
+            const [isStarted, setIsStarted] = useState(false);
+
+            useEffect(() => {
+                const timeout = setTimeout(() => setIsStarted(true), startDelay);
+                return () => clearTimeout(timeout);
+            }, [startDelay]);
+
+            useEffect(() => {
+                if (!isStarted) return;
+                let currentIndex = 0;
+                setDisplayText(''); 
+                const interval = setInterval(() => {
+                    if (currentIndex < text.length) {
+                        setDisplayText(text.substring(0, currentIndex + 1));
+                        currentIndex++;
+                    } else {
+                        clearInterval(interval);
+                    }
+                }, speed);
+                return () => clearInterval(interval);
+            }, [text, speed, isStarted]);
+
+            return (
+                <span className="inline-block min-h-[1.5em]">
+                    {displayText}
+                    <span className="cursor-blink text-indigo-400 align-middle">|</span>
+                </span>
+            );
+        };
+
+        // --- DATA ---
+        const uiText = {
+            title: { fa: "هزارتوی ذهن", en: "Mind Labyrinth", fr: "Labyrinthe de l'Esprit" },
+            subtitle: { 
+                fa: "سفری به اعماق سایه‌ها... جایی که حقیقت پنهان شده است.", 
+                en: "A journey into the shadows... where the truth lies hidden.", 
+                fr: "Un voyage dans l'ombre... où la vérité est cachée." 
+            },
+            choosePath: { fa: "عمق کاوش خود را انتخاب کنید", en: "Select Your Depth", fr: "Sélectionnez Votre Profondeur" },
+            modes: {
+                short: { title: { fa: "کاوش سریع", en: "Quick Scan", fr: "Scan Rapide" }, desc: { fa: "۶ مرحله (تله‌های اصلی)", en: "6 Stages (Core Traps)", fr: "6 Étapes (Pièges Principaux)" } },
+                medium: { title: { fa: "کاوش متعادل", en: "Balanced Journey", fr: "Voyage Équilibré" }, desc: { fa: "۱۲ مرحله (تحلیل گسترده)", en: "12 Stages (Wide Analysis)", fr: "12 Étapes (Analyse Large)" } },
+                full: { title: { fa: "کاوش جامع (توصیه شده)", en: "Full Exploration (Recommended)", fr: "Exploration Complète (Recommandé)" }, desc: { fa: "۱۸ مرحله (تحلیل کامل شخصیت)", en: "18 Stages (Full Profile)", fr: "18 Étapes (Profil Complet)" } }
+            },
+            next: { fa: "ادامه مسیر", en: "Continue", fr: "Continuer" },
+            analysisHeader: { fa: "بازخورد آنی ناخودآگاه", en: "Instant Feedback", fr: "Retour Instantané" },
+            resultTitle: { fa: "پرونده روان‌شناختی شما", en: "Your Psychological Profile", fr: "Votre Profil Psychologique" },
+            finalReportTitle: { fa: "تحلیل و توصیه نهایی", en: "Final Analysis & Recommendation", fr: "Analyse et Recommandation Finale" },
+            restart: { fa: "بازگشت به دروازه", en: "Return to Gate", fr: "Retour à la Porte" }
+        };
+
+        const domains = {
+            1: { fa: "حوزه ۱: بریدگی و طرد", desc: "نیازهای امنیت، محبت و تعلق شما چگونه نادیده گرفته می‌شوند؟" },
+            2: { fa: "حوزه ۲: خودگردانی مختل", desc: "چرا در عملکرد مستقل و جدا شدن از دیگران تردید دارید؟" },
+            3: { fa: "حوزه ۳: محدودیت‌های مختل", desc: "چالش‌های شما در رعایت حقوق متقابل و خویشتن‌داری." },
+            4: { fa: "حوزه ۴: دیگرجهت‌مندی", desc: "تمرکز بر نیازهای دیگران به بهای فراموش کردن خود." },
+            5: { fa: "حوزه ۵: گوش‌به‌زنگی و بازداری", desc: "سرکوب احساسات و تلاش برای کنترل افراطی اوضاع." }
+        };
+
+        const allStages = [
+            // Domain 1: Disconnection & Rejection
+            { 
+                id: 1, domainId: 1, schema: { fa: "رهاشدگی", en: "Abandonment", fr: "Abandon" }, icon: <HeartCrack className="w-8 h-8 text-rose-500" />, 
+                scenario: { fa: "در گذرگاه مه‌آلود کوهستان، تنها راهنمای شما ناگهان ناپدید می‌شود. شب نزدیک است. اولین احساس احشایی شما؟", en: "Guide vanishes. Feeling?", fr: "Le guide disparaît. Sentiment ?" }, 
+                options: [
+                    { score: 3, text: { fa: "وحشت. مطمئنم رها شده‌ام تا بمیرم.", en: "Panic. I'm left to die.", fr: "Panique. Je suis laissé pour mort." }, analysis: { fa: "تله رهاشدگی: تسلیم در برابر ترس از تنهایی.", en: "Surrender to Abandonment.", fr: "Soumission à l'Abandon." } },
+                    { score: 2, text: { fa: "خشمگین می‌شوم و فریاد می‌زنم. چطور جرأت کرد مرا تنها بگذارد؟", en: "Anger. How dare they?", fr: "Colère. Comment osent-ils ?" }, analysis: { fa: "جبران افراطی: پوشاندن ترس با خشم و حمله.", en: "Overcompensation: Aggression.", fr: "Surcompensation : Agression." } },
+                    { score: 1, text: { fa: "بی‌تفاوت می‌شوم. اصلاً مهم نیست، من به کسی نیاز ندارم.", en: "Numb. I need no one.", fr: "Engourdi. Je n'ai besoin de personne." }, analysis: { fa: "اجتناب: سرکوب احساس نیاز به دیگران.", en: "Avoidance: Detachment.", fr: "Évitement : Détachement." } },
+                    { score: 0, text: { fa: "کمی نگرانم، اما آتش روشن می‌کنم و منتظر می‌مانم.", en: "Worried but active.", fr: "Inquiet mais actif." }, analysis: { fa: "سالم: پذیرش واقعیت و اقدام سازنده.", en: "Healthy Adult.", fr: "Adulte Sain." } }
+                ], 
+                recommendation: { fa: "تمرین کنید: تحمل تنهایی‌های کوتاه را بالا ببرید. به یاد داشته باشید که دوری فیزیکی لزوماً به معنای قطع رابطه عاطفی نیست.", en: "Practice enhancing tolerance for solitude.", fr: "Pratiquez la tolérance à la solitude." } 
+            },
+            { 
+                id: 2, domainId: 1, schema: { fa: "بی‌اعتمادی", en: "Mistrust", fr: "Méfiance" }, icon: <Eye className="w-8 h-8 text-purple-500" />, 
+                scenario: { fa: "نگهبان شهر با لبخندی گرم نقشه‌ای رایگان به شما می‌دهد. فکر اولتان؟", en: "Free map. Thought?", fr: "Carte gratuite. Pensée ?" }, 
+                options: [
+                    { score: 3, text: { fa: "حتماً تله است. می‌خواهد مرا به کشتن دهد.", en: "It's a trap.", fr: "C'est un piège." }, analysis: { fa: "تله بی‌اعتمادی: بدبینی و پارانویا.", en: "Mistrust: Paranoia.", fr: "Méfiance : Paranoïa." } },
+                    { score: 2, text: { fa: "نقشه را می‌گیرم اما مخفیانه او را زیر نظر می‌گیرم تا مچش را بگیرم.", en: "Take it, but watch him.", fr: "Prendre, mais surveiller." }, analysis: { fa: "جبران افراطی: کنترل‌گری و شکاکیت فعال.", en: "Overcompensation: Suspicion.", fr: "Surcompensation : Suspicion." } },
+                    { score: 1, text: { fa: "تشکر می‌کنم اما اصلاً نگاهش نمی‌کنم و نقشه را دور می‌اندازم.", en: "Take and discard.", fr: "Prendre et jeter." }, analysis: { fa: "اجتناب: دوری از هرگونه ریسک اعتماد.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "چه مهربان. نقشه را با واقعیت چک می‌کنم.", en: "Kind check.", fr: "Vérification aimable." }, analysis: { fa: "سالم: اعتماد محتاطانه و منطقی.", en: "Healthy Caution.", fr: "Prudence Saine." } }
+                ], 
+                recommendation: { fa: "چالش: به جای 'آزمون و خطا'، اعتماد هوشمندانه را تمرین کنید. از خود بپرسید: آیا شواهد واقعی برای بی‌اعتمادی دارم؟", en: "Challenge cynicism.", fr: "Défiez le cynisme." } 
+            },
+            { 
+                id: 3, domainId: 1, schema: { fa: "محرومیت هیجانی", en: "Emotional Deprivation", fr: "Carence Affective" }, icon: <Ghost className="w-8 h-8 text-slate-400" />, 
+                scenario: { fa: "زخمی به اردوگاه برمی‌گردید اما همه مشغول جشن‌اند. کسی متوجه شما نیست.", en: "Ignored. Feeling?", fr: "Ignoré. Sentiment ?" }, 
+                options: [
+                    { score: 3, text: { fa: "گریه می‌کنم. همیشه من حامی بقیه‌ام اما کسی برای من نیست.", en: "Cry alone.", fr: "Pleurer seul." }, analysis: { fa: "تله محرومیت: احساس قربانی بودن.", en: "Deprivation: Victim.", fr: "Carence : Victime." } },
+                    { score: 2, text: { fa: "عصبانی می‌شوم و جشن را به هم می‌ریزم تا دیده شوم.", en: "Angry outburst.", fr: "Explosion de colère." }, analysis: { fa: "جبران افراطی: جلب توجه با خشم.", en: "Overcompensation: Demand.", fr: "Surcompensation : Demande." } },
+                    { score: 1, text: { fa: "بی‌سروصدا به چادرم می‌روم. عادت دارم.", en: "Withdraw silently.", fr: "Se retirer silencieusement." }, analysis: { fa: "اجتناب: انزوا و قهر خاموش.", en: "Avoidance: Withdrawal.", fr: "Évitement : Retrait." } },
+                    { score: 0, text: { fa: "دوستی را صدا می‌زنم و می‌گویم نیاز به کمک دارم.", en: "Ask help.", fr: "Demander aide." }, analysis: { fa: "سالم: ابراز مستقیم نیازها.", en: "Healthy Expression.", fr: "Expression Saine." } }
+                ], 
+                recommendation: { fa: "توصیه: نیازهایتان را به زبان بیاورید. دیگران ذهن‌خوان نیستند. بگویید: 'من الان نیاز دارم بغلم کنی'.", en: "Vocalize needs.", fr: "Vocalisez les besoins." } 
+            },
+            {
+                id: 4, domainId: 1, schema: { fa: "نقص و شرم", en: "Defectiveness", fr: "Imperfection" }, icon: <User className="w-8 h-8 text-indigo-400" />, 
+                scenario: { fa: "آینه جادویی ذات واقعی شما را نشان می‌دهد. واکنش؟", en: "Magic mirror. Reaction?", fr: "Miroir magique. Réaction ?" }, 
+                options: [
+                    { score: 3, text: { fa: "سریع می‌پوشانمش. اگر زشتی درونم را ببینند نابودم.", en: "Hide in shame.", fr: "Cacher de honte." }, analysis: { fa: "تله نقص: شرمساری عمیق.", en: "Defectiveness: Shame.", fr: "Imperfection : Honte." } },
+                    { score: 2, text: { fa: "به آینه حمله می‌کنم و می‌شکنمش. دروغ می‌گوید!", en: "Attack mirror.", fr: "Attaquer le miroir." }, analysis: { fa: "جبران افراطی: حمله به منتقد.", en: "Overcompensation: Attack.", fr: "Surcompensation : Attaque." } },
+                    { score: 1, text: { fa: "اصلاً نگاه نمی‌کنم و رد می‌شوم.", en: "Ignore it.", fr: "Ignorer." }, analysis: { fa: "اجتناب: فرار از روبرو شدن با خود.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "با کنجکاوی نگاه می‌کنم. من انسانی معمولی‌ام.", en: "Curious look.", fr: "Regard curieux." }, analysis: { fa: "سالم: شفقت با خود.", en: "Self-Compassion.", fr: "Auto-compassion." } }
+                ], 
+                recommendation: { fa: "تمرین آینه: انتقادگر درونی‌تان را شناسایی کنید و به او بگویید: 'اشتباه کردن انسانی است'.", en: "Practice self-compassion.", fr: "Pratiquez l'auto-compassion." } 
+            },
+            { 
+                id: 5, domainId: 1, schema: { fa: "انزوای اجتماعی", en: "Social Isolation", fr: "Isolement Social" }, icon: <Map className="w-8 h-8 text-blue-300" />, 
+                scenario: { fa: "در مهمانی، همه در گروه‌های شاد هستند. شما کجایید؟", en: "Party. Where?", fr: "Fête. Où ?" }, 
+                options: [
+                    { score: 3, text: { fa: "گوشه‌ای کز می‌کنم. من موجودی بیگانه‌ام.", en: "Hiding alien.", fr: "Extraterrestre caché." }, analysis: { fa: "تله انزوا: حس حقارت اجتماعی.", en: "Isolation: Inferiority.", fr: "Isolement : Infériorité." } },
+                    { score: 2, text: { fa: "نقش بازی می‌کنم و دلقک جمع می‌شوم تا پذیرفته شوم.", en: "Play act/Clown.", fr: "Jouer la comédie." }, analysis: { fa: "جبران افراطی: نقاب اجتماعی.", en: "Overcompensation: Mask.", fr: "Surcompensation : Masque." } },
+                    { score: 1, text: { fa: "زودتر مجلس را ترک می‌کنم.", en: "Leave early.", fr: "Partir tôt." }, analysis: { fa: "اجتناب: فرار از موقعیت.", en: "Avoidance: Escape.", fr: "Évitement : Fuite." } },
+                    { score: 0, text: { fa: "به گروهی ملحق می‌شوم و سلام می‌کنم.", en: "Join in.", fr: "Rejoindre." }, analysis: { fa: "سالم: تلاش برای ارتباط.", en: "Healthy Connection.", fr: "Connexion Saine." } }
+                ], 
+                recommendation: { fa: "قدم کوچک: به جای تمرکز بر تفاوت‌هایتان با دیگران، روی شباهت‌ها تمرکز کنید.", en: "Focus on similarities.", fr: "Concentrez-vous sur les similitudes." } 
+            },
+
+            // Domain 2: Impaired Autonomy
+            { 
+                id: 6, domainId: 2, schema: { fa: "وابستگی", en: "Dependence", fr: "Dépendance" }, icon: <User className="w-8 h-8 text-teal-400" />, 
+                scenario: { fa: "سر دوراهی جنگل، تاریک و تنها. حس شما؟", en: "Lost. Feeling?", fr: "Perdu. Sentiment ?" }, 
+                options: [
+                    { score: 3, text: { fa: "گریه می‌کنم. کاش کسی جای من تصمیم می‌گرفت.", en: "Cry. Help me.", fr: "Pleurer. Aidez-moi." }, analysis: { fa: "تله وابستگی: درماندگی آموخته شده.", en: "Dependence: Helplessness.", fr: "Dépendance : Impuissance." } },
+                    { score: 2, text: { fa: "کورکورانه یکی را انتخاب می‌کنم و می‌دوم.", en: "Run blindly.", fr: "Courir aveuglément." }, analysis: { fa: "جبران افراطی: استقلال کاذب.", en: "Counter-dependency.", fr: "Contre-dépendance." } },
+                    { score: 1, text: { fa: "همانجا می‌نشینم تا صبح شود.", en: "Sit and wait.", fr: "S'asseoir et attendre." }, analysis: { fa: "اجتناب: طفره‌روی از تصمیم.", en: "Avoidance: Procrastination.", fr: "Évitement : Procrastination." } },
+                    { score: 0, text: { fa: "نفس عمیق می‌کشم و با منطق انتخاب می‌کنم.", en: "Choose calmly.", fr: "Choisir calmement." }, analysis: { fa: "سالم: خودکارآمدی.", en: "Self-Efficacy.", fr: "Auto-efficacité." } }
+                ], 
+                recommendation: { fa: "تکلیف: تصمیمات کوچک روزانه را بدون پرسیدن نظر دیگران بگیرید.", en: "Decide alone.", fr: "Décidez seul." } 
+            },
+            { 
+                id: 7, domainId: 2, schema: { fa: "آسیب‌پذیری", en: "Vulnerability", fr: "Vulnérabilité" }, icon: <Shield className="w-8 h-8 text-orange-400" />, 
+                scenario: { fa: "جای امنی هستید اما رعد و برق سقف را می‌لرزاند. فکرتان؟", en: "Safe but thunder.", fr: "Sûr mais tonnerre." }, 
+                options: [
+                    { score: 3, text: { fa: "می‌لرزدم! الان سقف می‌ریزد!", en: "Trembling! Collapse!", fr: "Tremblement ! Effondrement !" }, analysis: { fa: "تله آسیب‌پذیری: فاجعه‌سازی.", en: "Vulnerability: Catastrophizing.", fr: "Vulnérabilité : Catastrophisme." } },
+                    { score: 2, text: { fa: "طلسم می‌خوانم و مدام چک می‌کنم.", en: "Rituals/Checking.", fr: "Rituels/Vérification." }, analysis: { fa: "جبران افراطی: ایمنی‌طلبی وسواسی.", en: "Overcompensation: Safety seeking.", fr: "Surcompensation : Recherche de sécurité." } },
+                    { score: 1, text: { fa: "زیر پتو می‌روم و گوش‌هایم را می‌گیرم.", en: "Hide under blanket.", fr: "Cacher sous couverture." }, analysis: { fa: "اجتناب: فرار ذهنی.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "ساختمان محکم است. می‌خوابم.", en: "Sleep.", fr: "Dormir." }, analysis: { fa: "سالم: واقع‌بینی.", en: "Healthy Realism.", fr: "Réalisme Sain." } }
+                ], 
+                recommendation: { fa: "واقع‌بینی: احتمال وقوع فاجعه را با درصد تخمین بزنید.", en: "Estimate probabilities.", fr: "Estimer les probabilités." } 
+            },
+            { 
+                id: 8, domainId: 2, schema: { fa: "گرفتار بودن", en: "Enmeshment", fr: "Fusionnement" }, icon: <User className="w-8 h-8 text-pink-400" />, 
+                scenario: { fa: "سفر رویایی دارید اما خانواده می‌گویند «بدون تو ناقصیم».", en: "Trip vs Guilt.", fr: "Voyage vs Culpabilité." }, 
+                options: [
+                    { score: 3, text: { fa: "نمی‌روم. عذاب وجدان می‌گیرم.", en: "Stay. Guilt.", fr: "Rester. Culpabilité." }, analysis: { fa: "تله گرفتار بودن: ذوب شدن در دیگری.", en: "Enmeshment: Fusion.", fr: "Fusionnement : Fusion." } },
+                    { score: 2, text: { fa: "دعوا می‌کنم و با قهر می‌روم.", en: "Fight and leave.", fr: "Se battre et partir." }, analysis: { fa: "جبران افراطی: شورشگری.", en: "Rebellion.", fr: "Rébellion." } },
+                    { score: 1, text: { fa: "بهانه می‌آورم که پرواز کنسل شد.", en: "Lie about flight.", fr: "Mentir sur le vol." }, analysis: { fa: "اجتناب: پنهان‌کاری.", en: "Avoidance: Secrecy.", fr: "Évitement : Secret." } },
+                    { score: 0, text: { fa: "همدلی می‌کنم اما می‌روم.", en: "Go with empathy.", fr: "Partir avec empathie." }, analysis: { fa: "سالم: فردیت‌یافتگی.", en: "Individuation.", fr: "Individuation." } }
+                ], 
+                recommendation: { fa: "تمرین مرز: علایق و سرگرمی‌های جداگانه برای خود بسازید.", en: "Build boundaries.", fr: "Construire des limites." } 
+            },
+            { 
+                id: 9, domainId: 2, schema: { fa: "شکست", en: "Failure", fr: "Échec" }, icon: <AlertTriangle className="w-8 h-8 text-red-500" />, 
+                scenario: { fa: "مسابقه با نخبگان. حس شما؟", en: "Contest. Feeling?", fr: "Concours. Sentiment ?" }, 
+                options: [
+                    { score: 3, text: { fa: "من احمقم. قطعاً می‌بازم.", en: "I'm stupid. I'll lose.", fr: "Je suis stupide. Je vais perdre." }, analysis: { fa: "تله شکست: حس بی‌کفایتی.", en: "Failure: Incompetence.", fr: "Échec : Incompétence." } },
+                    { score: 2, text: { fa: "فقط اگر مطمئن باشم برنده می‌شوم شرکت می‌کنم.", en: "Only if guaranteed win.", fr: "Seulement si victoire garantie." }, analysis: { fa: "جبران افراطی: کمال‌گرایی در موفقیت.", en: "Overcompensation: Achievement.", fr: "Surcompensation : Réussite." } },
+                    { score: 1, text: { fa: "اصلاً ثبت‌نام نمی‌کنم.", en: "Don't register.", fr: "Ne pas s'inscrire." }, analysis: { fa: "اجتناب: طفره‌روی.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "شاید بردم، تلاشم را می‌کنم.", en: "Try my best.", fr: "Faire de mon mieux." }, analysis: { fa: "سالم: اعتماد به توانایی.", en: "Competence.", fr: "Compétence." } }
+                ], 
+                recommendation: { fa: "بازتعریف موفقیت: موفقیت را 'پیشرفت شخصی' تعریف کنید، نه مقایسه.", en: "Redefine success.", fr: "Redéfinir le succès." } 
+            },
+
+            // Domain 3: Impaired Limits
+            { 
+                id: 10, domainId: 3, schema: { fa: "استحقاق", en: "Entitlement", fr: "Droits Exagérés" }, icon: <Crown className="w-8 h-8 text-yellow-500" />, 
+                scenario: { fa: "صف طولانی آب. پیرمردی جلوست. فکر شما؟", en: "Line. Thought?", fr: "File. Pensée ?" }, 
+                options: [
+                    { score: 3, text: { fa: "من ویژه‌ام، باید راه را باز کنند.", en: "I'm special. Move.", fr: "Je suis spécial. Bouge." }, analysis: { fa: "تله استحقاق: خودشیفتگی.", en: "Entitlement: Narcissism.", fr: "Droits Exagérés : Narcissisme." } },
+                    { score: 2, text: { fa: "با عصبانیت هل می‌دهم.", en: "Push angrily.", fr: "Pousser avec colère." }, analysis: { fa: "جبران افراطی: زورگویی.", en: "Bullying.", fr: "Harcèlement." } },
+                    { score: 1, text: { fa: "به دوستم می‌گویم جایم بایستد.", en: "Make friend wait.", fr: "Faire attendre un ami." }, analysis: { fa: "اجتناب: دور زدن مسئولیت.", en: "Avoidance: Responsibility.", fr: "Évitement : Responsabilité." } },
+                    { score: 0, text: { fa: "سخت است اما نوبت را رعایت می‌کنم.", en: "Wait turn.", fr: "Attendre son tour." }, analysis: { fa: "سالم: احترام متقابل.", en: "Mutual Respect.", fr: "Respect Mutuel." } }
+                ], 
+                recommendation: { fa: "همدلی: خود را جای دیگران بگذارید. قوانین برای همه یکسان است.", en: "Practice empathy.", fr: "Pratiquez l'empathie." } 
+            },
+            { 
+                id: 11, domainId: 3, schema: { fa: "خویشتن‌داری ناکافی", en: "Insufficient Self-Control", fr: "Manque de Contrôle" }, icon: <Flame className="w-8 h-8 text-orange-600" />, 
+                scenario: { fa: "کار مهم دارید اما صدای جشن می‌آید.", en: "Work vs Fun.", fr: "Travail vs Amusement." }, 
+                options: [
+                    { score: 3, text: { fa: "بی‌خیال کار! می‌روم خوش بگذرانم.", en: "Party now!", fr: "Fête maintenant !" }, analysis: { fa: "تله خویشتن‌داری ناکافی: لذت‌جویی آنی.", en: "Impulsivity.", fr: "Impulsivité." } },
+                    { score: 2, text: { fa: "کار را سمبل می‌کنم تا زود بروم.", en: "Rush work.", fr: "Bâcler le travail." }, analysis: { fa: "جبران افراطی: میانبر زدن.", en: "Cutting corners.", fr: "Prendre des raccourcis." } },
+                    { score: 1, text: { fa: "پای پنجره می‌نشینم و حسرت می‌خورم.", en: "Stare and regret.", fr: "Regarder et regretter." }, analysis: { fa: "اجتناب: حواس‌پرتی.", en: "Distraction.", fr: "Distraction." } },
+                    { score: 0, text: { fa: "وسوسه می‌شوم اما کار را تمام می‌کنم.", en: "Finish work.", fr: "Finir le travail." }, analysis: { fa: "سالم: انضباط.", en: "Discipline.", fr: "Discipline." } }
+                ], 
+                recommendation: { fa: "تکنیک: کارهای بزرگ را کوچک کنید و پاداش بگذارید.", en: "Reward system.", fr: "Système de récompense." } 
+            },
+
+            // Domain 4: Other-Directedness
+            { 
+                id: 12, domainId: 4, schema: { fa: "اطاعت", en: "Subjugation", fr: "Assujettissement" }, icon: <Lock className="w-8 h-8 text-gray-500" />, 
+                scenario: { fa: "رئیس تندخو تصمیم خطرناکی گرفته. اعتراض می‌کنید؟", en: "Bad boss. Object?", fr: "Mauvais chef. Objecter ?" }, 
+                options: [
+                    { score: 3, text: { fa: "نه، می‌ترسم. اطاعت می‌کنم.", en: "Fear. Obey.", fr: "Peur. Obéir." }, analysis: { fa: "تله اطاعت: ترس از تلافی.", en: "Subjugation: Fear.", fr: "Assujettissement : Peur." } },
+                    { score: 2, text: { fa: "پنهانی خرابکاری می‌کنم (لجبازی).", en: "Sabotage.", fr: "Sabotage." }, analysis: { fa: "جبران افراطی: پرخاشگری انفعالی.", en: "Passive-Aggression.", fr: "Agressivité Passive." } },
+                    { score: 1, text: { fa: "خودم را به مریضی می‌زنم تا نباشم.", en: "Fake sick.", fr: "Feindre la maladie." }, analysis: { fa: "اجتناب: فرار.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "بله، قاطعانه توضیح می‌دهم.", en: "Object firmly.", fr: "Objecter fermement." }, analysis: { fa: "سالم: جرأت‌مندی.", en: "Assertiveness.", fr: "Affirmation." } }
+                ], 
+                recommendation: { fa: "جسارت: نظر مخالف خود را در مسائل کوچک ابراز کنید.", en: "Express dissent.", fr: "Exprimez votre désaccord." } 
+            },
+            { 
+                id: 13, domainId: 4, schema: { fa: "ایثار", en: "Self-Sacrifice", fr: "Abnégation" }, icon: <Scale className="w-8 h-8 text-green-500" />, 
+                scenario: { fa: "یک پتو دارید، همراهتان سردش است، شما هم مریضید.", en: "One blanket.", fr: "Une couverture." }, 
+                options: [
+                    { score: 3, text: { fa: "می‌دهم به او. اگر ندهم عذاب می‌کشم.", en: "Give. Guilt.", fr: "Donner. Culpabilité." }, analysis: { fa: "تله ایثار: گناه.", en: "Sacrifice: Guilt.", fr: "Sacrifice : Culpabilité." } },
+                    { score: 2, text: { fa: "می‌دهم اما بعداً منت می‌گذارم.", en: "Give & Complain.", fr: "Donner & Se plaindre." }, analysis: { fa: "جبران افراطی: شهیدنمایی.", en: "Martyrdom.", fr: "Martyre." } },
+                    { score: 1, text: { fa: "وانمود می‌کنم خوابم و نمی‌شنوم.", en: "Pretend sleep.", fr: "Feindre de dormir." }, analysis: { fa: "اجتناب: نادیده‌گیری.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "شریک می‌شویم.", en: "Share.", fr: "Partager." }, analysis: { fa: "سالم: تعادل.", en: "Balance.", fr: "Équilibre." } }
+                ], 
+                recommendation: { fa: "قانون اکسیژن: اول به خودتان کمک کنید تا بتوانید به دیگران کمک کنید.", en: "Oxygen mask rule.", fr: "Règle du masque à oxygène." } 
+            },
+            { 
+                id: 14, domainId: 4, schema: { fa: "پذیرش‌جویی", en: "Approval-Seeking", fr: "Recherche d'Approbation" }, icon: <Sparkles className="w-8 h-8 text-yellow-300" />, 
+                scenario: { fa: "عاشق نقاشی هستید اما جامعه جنگجو می‌خواهد.", en: "Art vs War.", fr: "Art vs Guerre." }, 
+                options: [
+                    { score: 3, text: { fa: "شمشیر. تا همه تحسینم کنند.", en: "Sword. Praise.", fr: "Épée. Éloges." }, analysis: { fa: "تله پذیرش‌جویی: گدایی تایید.", en: "Approval-Seeking.", fr: "Recherche d'Approbation." } },
+                    { score: 2, text: { fa: "جنگجوی معروف می‌شوم تا چشمشان درآید.", en: "Show off.", fr: "Frimer." }, analysis: { fa: "جبران افراطی: خودنمایی.", en: "Showmanship.", fr: "Mise en scène." } },
+                    { score: 1, text: { fa: "اصلاً کاری نمی‌کنم.", en: "Do nothing.", fr: "Ne rien faire." }, analysis: { fa: "اجتناب: انفعال.", en: "Passivity.", fr: "Passivité." } },
+                    { score: 0, text: { fa: "قلم‌مو. برای دل خودم.", en: "Brush.", fr: "Pinceau." }, analysis: { fa: "سالم: اصالت.", en: "Authenticity.", fr: "Authenticité." } }
+                ], 
+                recommendation: { fa: "درون‌نگری: کارها را برای دل خودتان انجام دهید نه خوشامد دیگران.", en: "Introspection.", fr: "Introspection." } 
+            },
+
+            // Domain 5: Overvigilance & Inhibition
+            { 
+                id: 15, domainId: 5, schema: { fa: "منفی‌گرایی", en: "Negativity", fr: "Négativisme" }, icon: <Moon className="w-8 h-8 text-indigo-800" />, 
+                scenario: { fa: "باغ زیباست اما دیوار انتهایش کمی ریخته.", en: "Garden flaw.", fr: "Défaut jardin." }, 
+                options: [
+                    { score: 3, text: { fa: "دیوار خراب. دزد می‌آید، بدبخت می‌شویم.", en: "Danger!", fr: "Danger !" }, analysis: { fa: "تله منفی‌گرایی: فیلتر منفی.", en: "Negativity.", fr: "Négativisme." } },
+                    { score: 2, text: { fa: "باید همین الان دیوار را بسازم، لذت بی لذت.", en: "Fix now!", fr: "Réparer maintenant !" }, analysis: { fa: "جبران افراطی: کار افراطی.", en: "Overwork.", fr: "Surcharge de travail." } },
+                    { score: 1, text: { fa: "کلاً از باغ بیرون می‌روم.", en: "Leave garden.", fr: "Quitter le jardin." }, analysis: { fa: "اجتناب: فرار از نقص.", en: "Avoidance.", fr: "Évitement." } },
+                    { score: 0, text: { fa: "گل‌های زیبا را می‌بینم. دیوار هم درست می‌شود.", en: "Flowers & Fix.", fr: "Fleurs & Réparation." }, analysis: { fa: "سالم: خوش‌بینی.", en: "Optimism.", fr: "Optimisme." } }
+                ], 
+                recommendation: { fa: "شکرگزاری: روزانه ۳ اتفاق مثبت کوچک را یادداشت کنید.", en: "Gratitude.", fr: "Gratitude." } 
+            },
+            { 
+                id: 16, domainId: 5, schema: { fa: "بازداری هیجانی", en: "Emotional Inhibition", fr: "Inhibition Émotionnelle" }, icon: <Lock className="w-8 h-8 text-slate-600" />, 
+                scenario: { fa: "هدیه‌ای عالی گرفتید، اشک در چشمانتان جمع شد.", en: "Tears of joy.", fr: "Larmes de joie." }, 
+                options: [
+                    { score: 3, text: { fa: "خودم را جمع می‌کنم. نباید احساساتی شوم.", en: "Suppress.", fr: "Supprimer." }, analysis: { fa: "تله بازداری: ربات‌گونه.", en: "Inhibition.", fr: "Inhibition." } },
+                    { score: 2, text: { fa: "مسخره‌بازی در می‌آورم تا جدی نشود.", en: "Joke it off.", fr: "Plaisanter." }, analysis: { fa: "جبران افراطی: دلقک‌بازی.", en: "Clowning.", fr: "Clownerie." } },
+                    { score: 1, text: { fa: "تشکر خشک می‌کنم و می‌روم.", en: "Dry thanks.", fr: "Merci sec." }, analysis: { fa: "اجتناب: سردی.", en: "Coldness.", fr: "Froideur." } },
+                    { score: 0, text: { fa: "بغلش می‌کنم و گریه می‌کنم.", en: "Hug & Cry.", fr: "Câlin & Pleurer." }, analysis: { fa: "سالم: ابرازگری.", en: "Expression.", fr: "Expression." } }
+                ], 
+                recommendation: { fa: "آزادسازی: احساسات اطلاعات هستند، نه ضعف. اجازه دهید جاری شوند.", en: "Feelings are okay.", fr: "Les sentiments sont ok." } 
+            },
+            { 
+                id: 17, domainId: 5, schema: { fa: "معیارهای سرسختانه", en: "Unrelenting Standards", fr: "Exigences Élevées" }, icon: <Compass className="w-8 h-8 text-blue-600" />, 
+                scenario: { fa: "مجسمه عالی ساختید اما یک ترک ریز دارد.", en: "Tiny crack.", fr: "Petite fissure." }, 
+                options: [
+                    { score: 3, text: { fa: "بی‌ارزش است. یا بی‌نقص یا هیچ.", en: "Worthless.", fr: "Sans valeur." }, analysis: { fa: "تله معیارهای سرسختانه: کمال‌گرایی.", en: "Perfectionism.", fr: "Perfectionnisme." } },
+                    { score: 2, text: { fa: "شب تا صبح بیدار می‌مانم تا درستش کنم.", en: "Fix all night.", fr: "Réparer toute la nuit." }, analysis: { fa: "جبران افراطی: تلاش افراطی.", en: "Overstriving.", fr: "Effort excessif." } },
+                    { score: 1, text: { fa: "قایمش می‌کنم تا کسی نبیند.", en: "Hide it.", fr: "Cacher." }, analysis: { fa: "اجتناب: پنهان‌کاری.", en: "Secrecy.", fr: "Secret." } },
+                    { score: 0, text: { fa: "به تلاشم افتخار می‌کنم.", en: "Proud.", fr: "Fier." }, analysis: { fa: "سالم: واقع‌گرایی.", en: "Realism.", fr: "Réalisme." } }
+                ], 
+                recommendation: { fa: "قانون ۸۰٪: وقتی کاری ۸۰٪ خوب است، آن را تمام شده فرض کنید.", en: "80% Rule.", fr: "Règle des 80%." } 
+            },
+            { 
+                id: 18, domainId: 5, schema: { fa: "تنبیه", en: "Punitiveness", fr: "Punition" }, icon: <Scale className="w-8 h-8 text-red-700" />, 
+                scenario: { fa: "شاگردتان اشتباه کرد و پشیمان است.", en: "Mistake.", fr: "Erreur." }, 
+                options: [
+                    { score: 3, text: { fa: "باید تاوان بدهد. خطا یعنی مجازات.", en: "Punish.", fr: "Punir." }, analysis: { fa: "تله تنبیه: سنگدلی.", en: "Punitiveness.", fr: "Punition." } },
+                    { score: 2, text: { fa: "آنقدر سرزنشش می‌کنم تا گریه کند.", en: "Scold hard.", fr: "Gronder fort." }, analysis: { fa: "جبران افراطی: حمله کلامی.", en: "Verbal Attack.", fr: "Attaque Verbale." } },
+                    { score: 1, text: { fa: "با او قهر می‌کنم.", en: "Silent treatment.", fr: "Traitement silencieux." }, analysis: { fa: "اجتناب: قهر.", en: "Sulking.", fr: "Bouderie." } },
+                    { score: 0, text: { fa: "فدای سرت، درستش می‌کنیم.", en: "Forgive.", fr: "Pardonner." }, analysis: { fa: "سالم: بخشش.", en: "Compassion.", fr: "Compassion." } }
+                ], 
+                recommendation: { fa: "بخشش: اشتباه فرصتی برای یادگیری است، نه دلیلی برای شکنجه.", en: "Forgive mistakes.", fr: "Pardonner les erreurs." } 
+            }
+        ];
+
+        function MindLabyrinth() {
+            const [gameState, setGameState] = useState('landing');
+            const [lang, setLang] = useState('fa');
+            const [mode, setMode] = useState(6);
+            const [currentStageIndex, setCurrentStageIndex] = useState(0);
+            const [answers, setAnswers] = useState([]);
+            const [showAnalysis, setShowAnalysis] = useState(false);
+            const [lastAnalysis, setLastAnalysis] = useState(null);
+            const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+            useEffect(() => {
+                const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
+                window.addEventListener('mousemove', handleMouseMove);
+                return () => window.removeEventListener('mousemove', handleMouseMove);
+            }, []);
+
+            const dir = lang === 'fa' ? 'rtl' : 'ltr';
+            const textAlign = lang === 'fa' ? 'text-right' : 'text-left';
+            
+            const activeStages = useMemo(() => {
+                if (mode === 18) return allStages;
+                if (mode === 12) return [allStages[0], allStages[1], allStages[3], allStages[4], allStages[5], allStages[6], allStages[9], allStages[11], allStages[12], allStages[14], allStages[16], allStages[17]];
+                return [allStages[0], allStages[3], allStages[6], allStages[9], allStages[12], allStages[16]];
+            }, [mode]);
+
+            const currentStage = activeStages[currentStageIndex];
+
+            const handleStart = (selectedMode) => {
+                setMode(selectedMode);
+                setGameState('playing');
+                setCurrentStageIndex(0);
+                setAnswers([]);
+            };
+
+            const handleOption = (option) => {
+                const newAnswer = { ...currentStage, score: option.score, analysis: option.analysis };
+                setAnswers([...answers, newAnswer]);
+                setLastAnalysis(option.analysis);
+                setShowAnalysis(true);
+            };
+
+            const nextStage = () => {
+                setShowAnalysis(false);
+                if (currentStageIndex < activeStages.length - 1) {
+                    setCurrentStageIndex(currentStageIndex + 1);
+                } else {
+                    setGameState('result');
+                }
+            };
+
+            const restart = () => {
+                setGameState('landing');
+                setAnswers([]);
+                setCurrentStageIndex(0);
+            };
+
+            const LanguageSwitcher = () => (
+                <div className={`absolute top-4 ${lang === 'fa' ? 'left-4' : 'right-4'} z-50 flex gap-2`}>
+                {['fa', 'en', 'fr'].map(l => (
+                    <button key={l} onClick={() => setLang(l)} className={`px-3 py-1 rounded-full text-xs font-bold transition-all border border-slate-600 ${lang === l ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-white bg-slate-900/50'}`}>
+                    {l.toUpperCase()}
+                    </button>
+                ))}
+                </div>
+            );
+
+            if (gameState === 'landing') {
+                return (
+                    <div 
+                        className="min-h-screen text-slate-100 flex flex-col items-center justify-center p-4 font-sans relative overflow-hidden transition-all duration-700 bg-slate-950" 
+                        dir={dir}
+                    >
+                        <SpotlightBackground mousePos={mousePos} />
+                        <LanguageSwitcher />
+                        
+                        <div className="z-10 text-center max-w-3xl animate-cinematic relative">
+                            <TiltCard>
+                                <div className="flex justify-center mb-6">
+                                    <div className="relative group cursor-pointer transition-transform transform hover:scale-110 duration-500">
+                                        <Brain className="w-24 h-24 text-slate-200 drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]" strokeWidth={1} />
+                                        <Sparkles className="absolute -top-2 -right-2 w-8 h-8 text-indigo-400 animate-spin-slow" />
+                                    </div>
+                                </div>
+                                <h1 
+                                    className="text-5xl md:text-7xl font-black mb-6 tracking-tight text-white glitch cursor-default" 
+                                    data-text={uiText.title[lang]}
+                                >
+                                    {uiText.title[lang]}
+                                </h1>
+                            </TiltCard>
+                            
+                            <div className="text-xl md:text-2xl text-indigo-200 mb-12 font-light tracking-wide px-4 border-b border-indigo-500/30 pb-4 inline-block min-h-[4rem]">
+                                <Typewriter text={uiText.subtitle[lang]} speed={40} startDelay={1000} />
+                            </div>
+                            
+                            <div className="text-sm font-bold text-slate-500 mb-4 uppercase tracking-[0.2em] animate-pulse">
+                                {uiText.choosePath[lang]}
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full px-4">
+                            {[
+                                { m: 6, data: uiText.modes.short, color: "border-teal-500/30 hover:border-teal-400 hover:bg-teal-900/40", icon: <Compass className="w-8 h-8 text-teal-400 mb-2" /> },
+                                { m: 12, data: uiText.modes.medium, color: "border-indigo-500/30 hover:border-indigo-400 hover:bg-indigo-900/40", icon: <Map className="w-8 h-8 text-indigo-400 mb-2" /> },
+                                { m: 18, data: uiText.modes.full, color: "border-rose-500/30 hover:border-rose-400 hover:bg-rose-900/40", icon: <Ghost className="w-8 h-8 text-rose-400 mb-2" /> },
+                            ].map((item) => (
+                                <button
+                                key={item.m}
+                                onClick={() => handleStart(item.m)}
+                                className={`group flex flex-col items-center justify-center p-8 rounded-3xl border bg-slate-900/40 backdrop-blur-md transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] ${item.color} animate-heartbeat`}
+                                style={{ animationDelay: `${item.m * 0.1}s` }}
+                                >
+                                <div className="mb-4 p-4 rounded-full bg-slate-950 group-hover:bg-slate-800 transition-colors shadow-inner">
+                                    {item.icon}
+                                </div>
+                                <h3 className="text-xl font-bold text-slate-100 mb-2">{item.data.title[lang]}</h3>
+                                <span className="text-xs text-slate-400 font-mono">{item.data.desc[lang]}</span>
+                                </button>
+                            ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'playing' || gameState === 'analysis') {
+                return (
+                    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 font-sans relative transition-all duration-500" dir={dir}>
+                        <LanguageSwitcher />
+                        <SpotlightBackground mousePos={mousePos} />
+                        <div className="absolute top-0 left-0 h-1 bg-indigo-900 w-full">
+                            <div className="h-full bg-gradient-to-r from-teal-400 via-indigo-500 to-rose-500 transition-all duration-700 ease-out" style={{ width: `${((currentStageIndex) / activeStages.length) * 100}%` }} />
+                        </div>
+                        <div className="max-w-2xl w-full relative z-10 px-4 animate-cinematic">
+                            <div className={`bg-slate-900/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-800 p-6 md:p-8 relative overflow-hidden transition-all duration-500 ${showAnalysis ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'}`}>
+                            <div className={`absolute top-0 ${dir === 'rtl' ? 'left-0' : 'right-0'} w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl -m-10`}></div>
+                            <div className="flex items-center gap-4 mb-6 md:mb-8">
+                                <div className="p-3 md:p-4 bg-slate-800 rounded-2xl shadow-inner border border-slate-700/50 shrink-0">
+                                {currentStage.icon}
+                                </div>
+                                <div className={textAlign}>
+                                <span className="text-xs font-mono text-indigo-400 tracking-widest uppercase mb-1 block">
+                                    {uiText.next[lang].split(' ')[0]} {currentStageIndex + 1} / {activeStages.length}
+                                </span>
+                                <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">{currentStage.schema[lang]}</h2>
+                                </div>
+                            </div>
+                            <p className={`text-lg md:text-xl text-slate-300 mb-8 md:mb-10 leading-loose ${textAlign}`}>
+                                {currentStage.scenario[lang]}
+                            </p>
+                            <div className="space-y-4">
+                                {currentStage.options.map((opt, idx) => (
+                                <button key={idx} onClick={() => handleOption(opt)} className={`w-full p-4 md:p-5 rounded-xl bg-slate-800 hover:bg-indigo-600/20 hover:border-indigo-500/50 border border-slate-700 transition-all duration-200 group flex items-start gap-4 ${textAlign}`}>
+                                    <div className={`w-6 h-6 md:w-8 md:h-8 rounded-full border border-slate-600 group-hover:border-indigo-400 flex items-center justify-center text-xs text-slate-500 group-hover:text-indigo-300 shrink-0 mt-1 ${dir === 'rtl' ? 'ml-2' : 'mr-2'}`}>
+                                    {idx + 1}
+                                    </div>
+                                    <span className="text-slate-200 group-hover:text-white font-medium text-sm md:text-base leading-relaxed">{opt.text[lang]}</span>
+                                </button>
+                                ))}
+                            </div>
+                            </div>
+                            {showAnalysis && (
+                            <div className="absolute inset-0 flex items-center justify-center z-50 animate-in fade-in zoom-in-95 duration-300 px-4">
+                                <div className="bg-slate-900 border border-indigo-500/30 shadow-[0_0_50px_rgba(79,70,229,0.2)] rounded-2xl p-6 md:p-8 w-full max-w-lg text-center">
+                                <div className="flex justify-center mb-4">
+                                    <Eye className="w-8 h-8 text-indigo-400 animate-pulse" />
+                                </div>
+                                <h3 className="text-indigo-300 text-sm font-bold uppercase tracking-widest mb-4">{uiText.analysisHeader[lang]}</h3>
+                                <p className="text-lg text-slate-100 leading-relaxed mb-8 font-light">
+                                    {lastAnalysis && lastAnalysis[lang] ? lastAnalysis[lang] : "..."}
+                                </p>
+                                <button onClick={nextStage} className="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
+                                    {uiText.next[lang]} {dir === 'rtl' ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+                                </button>
+                                </div>
+                            </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'result') {
+                const activeSchemas = answers.filter(a => a.score > 0);
+                const domainAnalysis = {};
+                activeSchemas.forEach(ans => {
+                    const dId = ans.domainId;
+                    if (!domainAnalysis[dId]) { domainAnalysis[dId] = { count: 0, schemas: [] }; }
+                    domainAnalysis[dId].count += 1;
+                    domainAnalysis[dId].schemas.push(ans);
+                });
+                const sortedDomains = Object.keys(domainAnalysis).sort((a,b) => domainAnalysis[b].count - domainAnalysis[a].count);
+
+                return (
+                    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 font-sans overflow-auto" dir={dir}>
+                    <LanguageSwitcher />
+                    <SpotlightBackground mousePos={mousePos} />
+                    <div className="max-w-4xl mx-auto mt-10 mb-20 animate-cinematic">
+                        <div className="text-center mb-12">
+                        <ScrollText className="w-16 h-16 text-indigo-500 mx-auto mb-4" />
+                        <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">{uiText.resultTitle[lang]}</h2>
+                        <div className="h-1 w-20 bg-indigo-500 mx-auto rounded-full"></div>
+                        </div>
+
+                        {/* Analysis Card */}
+                        {activeSchemas.length > 0 && (
+                            <div className="bg-slate-900/80 border border-indigo-500/50 rounded-3xl p-8 mb-8 shadow-2xl relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+                                <h3 className="text-2xl font-bold text-indigo-300 mb-6 flex items-center gap-2 relative z-10">
+                                    <FileText className="w-6 h-6" />
+                                    {uiText.finalReportTitle[lang]}
+                                </h3>
+                                <div className="space-y-6 relative z-10">
+                                    {activeSchemas.map((item, idx) => (
+                                        <div key={idx} className="bg-slate-800/50 p-4 rounded-xl border-l-4 border-indigo-500">
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <span className="text-rose-400 font-bold">{item.schema[lang]}</span>
+                                                <span className="text-xs text-slate-500 px-2 py-0.5 bg-slate-900 rounded-full border border-slate-700">
+                                                    {domains[item.domainId][lang].split(':')[0]}
+                                                </span>
+                                            </div>
+                                            <p className="text-slate-300 text-sm leading-relaxed mb-3">
+                                                {item.analysis ? item.analysis[lang] : ""}
+                                            </p>
+                                            <div className="flex items-start gap-2 text-indigo-200 text-sm bg-indigo-900/20 p-3 rounded-lg">
+                                                <CheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                                                <span>{item.recommendation[lang]}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <button onClick={restart} className="w-full py-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold shadow-lg shadow-indigo-900/20 transition-all flex items-center justify-center gap-2 mt-4 animate-heartbeat">
+                            <RefreshCw className="w-5 h-5" />
+                            {uiText.restart[lang]}
+                        </button>
+                    </div>
+                    </div>
+                );
+            }
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<MindLabyrinth />);
+    </script>
+</body>
+</html>
